@@ -73,13 +73,13 @@ public class SoundToggleService extends TileService {
 
     public int getCurrentMode() {
         AudioManager am = getAudioManager();
+        if (lastMode >= 0 ) {
+            return lastMode;
+        }
         for (int i = 0; i < SoundModes.MODES.length; ++i) {
             if (SoundModes.MODES[i].condition.test(am)) {
                 return i;
             }
-        }
-        if (lastMode >= 0 ) {
-            return lastMode;
         }
         return 0;
     }
@@ -230,6 +230,17 @@ public class SoundToggleService extends TileService {
         return prefs.getInt("toggle_tile_option", 1);
     }
 
+    private void restoreRingerMode() {
+        SharedPreferences prefs = getSharedPreferences("prefs", MODE_PRIVATE);
+        int lastMode;
+        if (prefs.contains("last_ringer_mode")) {
+            lastMode = prefs.getInt("last_ringer_mode", AudioManager.RINGER_MODE_NORMAL);
+        } else {
+            lastMode = AudioManager.RINGER_MODE_NORMAL;
+        }
+        getAudioManager().setRingerMode(lastMode);
+    }
+
     public void onStartListening() {
         updateTile();
 
@@ -247,5 +258,24 @@ public class SoundToggleService extends TileService {
 
     public void onStopListening() {
         unregisterReceiver(this.broadcastReceiver);
+    }
+
+    public static class BootReceiver extends BroadcastReceiver {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (Build.VERSION.SDK_INT > Build.VERSION_CODES.BAKLAVA) {
+                return;
+            }
+            if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
+                Intent serviceIntent = new Intent(context, SoundToggleService.class);
+                context.startService(serviceIntent);
+            }
+        }
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        restoreRingerMode();
+        return START_NOT_STICKY;
     }
 }
