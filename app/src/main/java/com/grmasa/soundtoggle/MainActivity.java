@@ -19,8 +19,6 @@ import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import org.woheller69.freeDroidWarn.FreeDroidWarn;
-
 public class MainActivity extends AppCompatActivity {
 
     private TextView done, step, step_text;
@@ -71,7 +69,6 @@ public class MainActivity extends AppCompatActivity {
         });
         permission_button.setOnClickListener(this::requestPermission);
 
-        new Thread(() -> runOnUiThread(() -> FreeDroidWarn.showWarningOnUpgrade(this, 36))).start();
         checkAndUpdateUI();
     }
 
